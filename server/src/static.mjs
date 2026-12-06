@@ -12,6 +12,7 @@ export async function staticResponse(root,url,method='GET'){
     const base=await realpath(root),target=await realpath(path.resolve(base,relative));
     if(!target.startsWith(base+path.sep)||!(await stat(target)).isFile())return null;
     const content=await readFile(target);
-    return new Response(method==='HEAD'?null:content,{headers:{'Content-Type':TYPES[extension],'Content-Length':String(content.length),'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':CSP}});
+    const policy=url.pathname==='/blog.html'?CSP+"; frame-src https://www.youtube-nocookie.com":CSP;
+    return new Response(method==='HEAD'?null:content,{headers:{'Content-Type':TYPES[extension],'Content-Length':String(content.length),'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':policy}});
   }catch{return null;}
 }
