@@ -1,5 +1,7 @@
 # Gutters website messages
 
+See the [blog publishing guide](../docs/BLOG.md) for the optional blog API, private owner CLI, and blog-only backup and restore.
+
 Independent Node.js 24–26 HTTP service using the built-in `node:sqlite` module. No packages or paid providers are required. It binds only to loopback. It can optionally serve the website and customer request pages from the same origin. A separately configured HTTPS reverse proxy is required before public browser submission is enabled.
 
 ## Data

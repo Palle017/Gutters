@@ -2,10 +2,11 @@ import {openStore} from './store.mjs';
 import {ownerHTML} from './owner-ui.mjs';
 import {UUID,PHOTO_MAX_BYTES,sha,equal,fail,bearer,validateCreate,validateMessage,validateQuote,validatePhoto,validateEstimate,validatePublish,exactKeys} from './protocol.mjs';
 import {staticResponse} from './static.mjs';
+import {createBlogApi} from './blog-api.mjs';
 
 const SECURITY={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Robots-Tag':'noindex, nofollow, noarchive'};
 const CSP="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; img-src 'self' blob:; base-uri 'none'; frame-ancestors 'none'; form-action 'self'";
-export function createApp({dbPath,ownerToken,publicOrigin,allowedOrigins=[],now=Date.now,clientKey=()=> 'unknown',bodyLimit=24000,siteRoot=null,notifications=null}={}) {
+export function createApp({dbPath,ownerToken,publicOrigin,allowedOrigins=[],now=Date.now,clientKey=()=> 'unknown',bodyLimit=24000,siteRoot=null,notifications=null,blogEnabled=false}={}) {
   if(!dbPath) throw Error('GUTTERS_DB_PATH is required.');
   if(typeof ownerToken!=='string'||!/^[A-Za-z0-9_-]{43}$/.test(ownerToken)) throw Error('GUTTERS_OWNER_TOKEN must be a random 32-byte base64url key.');
   function origin(value){const url=new URL(value);if(url.origin!==value||url.username||url.password||url.protocol!=='https:'&&!(url.protocol==='http:'&&['127.0.0.1','localhost','[::1]'].includes(url.hostname)))throw Error('Use a canonical HTTPS origin or explicit loopback preview.');return value;}
@@ -35,6 +36,7 @@ export function createApp({dbPath,ownerToken,publicOrigin,allowedOrigins=[],now=
     const content=await bytes(request,bodyLimit);
     try{return JSON.parse(content.toString('utf8'));}catch{throw fail(400,'invalid_json');}
   };
+  const blog=blogEnabled?createBlogApi({dbPath,now,body,result}):null;
   const photoBody=async request=>{
     if(!/^multipart\/form-data;\s*boundary=/i.test(request.headers.get('Content-Type')||''))throw fail(415,'multipart_required');
     const content=await bytes(request,PHOTO_MAX_BYTES+65536);let form;
@@ -50,10 +52,12 @@ export function createApp({dbPath,ownerToken,publicOrigin,allowedOrigins=[],now=
       if(path==='/healthz'&&request.method==='GET')return result(request,200,{ok:true,storage:'sqlite',service:'gutters-messaging',capabilities:{replyEmail:true}});
       if((path==='/owner'||path==='/owner/')&&request.method==='GET')return new Response(ownerHTML,{headers:{...SECURITY,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':CSP}});
       if(path==='/'&&!siteRoot)return result(request,200,{ok:true,service:'gutters-messaging'});
+      if(blog && (path==='/blog/posts'||path.startsWith('/blog/posts/'))) return blog.publicRead(request,url);
       if(path.startsWith('/owner/api/')) {
         if(!equal(bearer(request),ownerToken)) store.rate('owner-auth:'+sha(clientKey(request)),30);
         requireOwner(request);
         store.rate('owner-read:'+sha(clientKey(request)),240);
+        if(blog && path.startsWith('/owner/api/blog/')) return await blog.owner(request,url);
         if(path==='/owner/api/metrics'){
           if(request.method!=='GET')throw fail(405,'method_not_allowed');
           return result(request,200,store.metrics());
@@ -104,7 +108,7 @@ export function createApp({dbPath,ownerToken,publicOrigin,allowedOrigins=[],now=
   // The transport checks the same bearer/origin policy before granting its
   // reserved owner transfer slot. It never receives or duplicates the key.
   const isOwnerAuthorized=request=>{try{requireOwner(request);return true;}catch{return false;}};
-  return {fetch,store,isOwnerAuthorized,close:()=>store.close()};
+  return {fetch,store,isOwnerAuthorized,close:()=>{blog?.close();store.close();}};
 }
 function after(url) {
   const value=url.searchParams.get('after')||'0';
