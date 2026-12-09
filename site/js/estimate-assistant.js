@@ -19,11 +19,14 @@ if (form && root) {
   const reviewList = document.querySelector('#assistant-owner-review');
   const total = document.querySelector('#assistant-total');
   const summary = document.querySelector('#assistant-summary');
+  const suggestedCategory = document.querySelector('#assistant-category');
+  const categoryNote = document.querySelector('#assistant-category-note');
   const requestFields = document.querySelector('#request-fields');
   const photoSection = document.querySelector('#request-photo-section');
   const submitSection = document.querySelector('#request-submit');
   const fallback = document.querySelector('#assistant-fallback');
   const state = {answers: {}, index: 0, catalog: null};
+  let filledLegacy = null;
   const UNKNOWN = UNKNOWN_ANSWER;
 
   function choice(key, label, prompt, options, canSkip = true) {
@@ -351,14 +354,31 @@ if (form && root) {
     return output.join('\n');
   }
 
+  function guideCategory() {
+    const quick = form.querySelector('input[name="jobType"]:checked');
+    const service = state.answers.service;
+    const mismatch = Boolean(quick && service && !quick.dataset.guideServices.split(' ').includes(service));
+    categoryNote.hidden = !mismatch;
+    categoryNote.textContent = mismatch
+      ? 'Your request is set to ' + quick.value + '. This different guide won’t be included or priced. Change the job type or guide service to match, or send your quick request as it is.'
+      : '';
+    const inferred = !quick && service && service !== 'other'
+      ? [...form.querySelectorAll('input[name="jobType"]')].find(input => input.dataset.guideServices.split(' ').includes(service))?.value || ''
+      : '';
+    return {quick, mismatch, inferred};
+  }
+
   function renderEstimate({restoreFocus = true} = {}) {
-    const gutterStyle = form.querySelector('input[name="jobType"]:checked')?.value === 'Gutters'
+    const {quick, mismatch, inferred} = guideCategory();
+    const gutterStyle = quick?.value === 'Gutters'
       ? form.elements.gutterStyle.value : '';
     const unsupportedStyle = state.answers.service === 'gutters' && ['sectional', 'custom'].includes(gutterStyle);
-    const estimate = unsupportedStyle
+    const estimate = mismatch
+      ? {lines: [], references: [], review: []}
+      : unsupportedStyle
       ? {lines: [], references: [], review: ['John confirms availability and pricing for this gutter style. The standard seamless rates do not apply.']}
       : calculateEstimate(state.answers, state.catalog);
-    if (!unsupportedStyle && state.answers.service === 'gutters') {
+    if (!mismatch && !unsupportedStyle && state.answers.service === 'gutters') {
       estimate.review.push('Standard seamless, known items only. John reviews corners, cutting, bending and any other work not listed.');
     }
     step.hidden = true;
@@ -395,8 +415,9 @@ if (form && root) {
         ? 'Preliminary subtotal' + scope + ': ' + formatMoney(estimate.minimum)
         : 'Preliminary range' + scope + ': ' + formatMoney(estimate.minimum) + ' to ' + formatMoney(estimate.maximum)
       : 'No preliminary subtotal is available from the supplied details.';
-    summary.value = makeSummary(estimate);
-    syncLegacyFields();
+    summary.value = mismatch ? '' : makeSummary(estimate);
+    suggestedCategory.value = inferred;
+    syncLegacyFields(!mismatch && state.answers.service === 'gutters');
     requestFields.hidden = false;
     photoSection.hidden = false;
     submitSection.hidden = false;
@@ -406,32 +427,36 @@ if (form && root) {
     }
   }
 
-  function syncLegacyFields() {
-    const gutterService = state.answers.service === 'gutters';
-    const storiesField = document.querySelector('#stories-field');
-    const gutterLengthField = document.querySelector('#gutter-length-field');
+  function syncLegacyFields(gutterService) {
     const stories = document.querySelector('#stories');
     const gutterLength = document.querySelector('#gutterLength');
-    storiesField.hidden = !gutterService;
-    gutterLengthField.hidden = !gutterService;
-    stories.disabled = gutterService;
-    gutterLength.readOnly = gutterService;
-    if (!gutterService) {
-      stories.value = '';
-      gutterLength.value = '';
-      return;
-    }
+    if (filledLegacy?.stories != null && stories.value === filledLegacy.stories) stories.value = '';
+    if (filledLegacy?.gutterLength != null && gutterLength.value === filledLegacy.gutterLength) gutterLength.value = '';
+    filledLegacy = null;
+    stories.disabled = false;
+    gutterLength.readOnly = false;
+    if (!gutterService) return;
     const layout = state.answers.gutterLayout;
-    stories.value = layout === 'one_story' ? '1' : layout === 'two_story' ? '2' : '';
     const single = state.answers.singleStoryFeet;
     const two = state.answers.twoStoryFeet;
-    if (layout === 'one_story') gutterLength.value = single && single !== UNKNOWN ? single + ' linear feet' : '';
-    else if (layout === 'two_story') gutterLength.value = two && two !== UNKNOWN ? two + ' linear feet' : '';
-    else if (layout === 'mixed') gutterLength.value = [
-      single && single !== UNKNOWN ? single + ' single-story feet' : 'single-story footage unknown',
-      two && two !== UNKNOWN ? two + ' two-story feet' : 'two-story footage unknown'
-    ].join('; ');
-    else gutterLength.value = '';
+    const filledStories = layout === 'one_story' ? '1' : layout === 'two_story' ? '2' : '';
+    const filledLength = layout === 'one_story' && single && single !== UNKNOWN ? single + ' linear feet'
+      : layout === 'two_story' && two && two !== UNKNOWN ? two + ' linear feet'
+      : layout === 'mixed' && ((single && single !== UNKNOWN) || (two && two !== UNKNOWN)) ? [
+        single && single !== UNKNOWN ? single + ' single-story feet' : 'single-story footage unknown',
+        two && two !== UNKNOWN ? two + ' two-story feet' : 'two-story footage unknown'
+      ].join('; ') : '';
+    filledLegacy = {stories: null, gutterLength: null};
+    if (!stories.value && filledStories) {
+      stories.value = filledStories;
+      filledLegacy.stories = filledStories;
+      stories.disabled = true;
+    }
+    if (!gutterLength.value && filledLength) {
+      gutterLength.value = filledLength;
+      filledLegacy.gutterLength = filledLength;
+      gutterLength.readOnly = true;
+    }
   }
 
   function setError(message) {
@@ -454,6 +479,10 @@ if (form && root) {
       return;
     }
     result.hidden = true;
+    summary.value = '';
+    suggestedCategory.value = '';
+    syncLegacyFields(false);
+    guideCategory();
     setManualFormVisible(false);
     step.hidden = false;
     actions.hidden = false;
@@ -491,6 +520,8 @@ if (form && root) {
     state.answers = {};
     state.index = 0;
     summary.value = '';
+    suggestedCategory.value = '';
+    filledLegacy = null;
     result.hidden = true;
     log.replaceChildren();
     setManualFormVisible(true);
@@ -522,10 +553,9 @@ if (form && root) {
   });
   document.querySelector('#assistant-edit').addEventListener('click', startReviewEdit);
   form.addEventListener('change', event => {
-    if (!result.hidden && state.answers.service === 'gutters' &&
-        (event.target === form.elements.gutterStyle || event.target.name === 'jobType')) {
-      renderEstimate({restoreFocus: false});
-    }
+    if (event.target !== form.elements.gutterStyle && event.target.name !== 'jobType') return;
+    if (!result.hidden && state.answers.service) renderEstimate({restoreFocus: false});
+    else guideCategory();
   });
   document.querySelector('#start-another-request').addEventListener('click', startAssistant);
   step.addEventListener('keydown', event => {

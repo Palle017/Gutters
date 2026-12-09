@@ -123,7 +123,8 @@ function gutterProjectDetails() {
 function buildPayload() {
   const values = Object.fromEntries(FIELDS.map(field => [field, form.elements[field].value.trim()]));
   const assistantSummary = document.querySelector('#assistant-summary')?.value.trim() || '';
-  const jobType = selectedJobType();
+  const inferred = document.querySelector('#assistant-category')?.value;
+  const jobType = selectedJobType() || (JOB_TYPES.includes(inferred) ? inferred : '');
   const parts = [];
   if (jobType) parts.push('Job type: ' + jobType);
   if (jobType === 'Gutters') {
@@ -133,7 +134,11 @@ function buildPayload() {
   if (assistantSummary) parts.push(assistantSummary);
   if (values.details) parts.push(parts.length ? 'Additional customer notes:\n' + values.details : values.details);
   values.details = parts.join('\n\n');
-  if (values.details.length > 4000) throw new Error('Please shorten the extra project notes so John can receive the complete estimate summary.');
+  if (values.details.length > 4000) {
+    const error = new Error('Nothing was sent. The combined project details are ' + (values.details.length - 4000) + ' characters over the limit. Shorten a note or remove an optional answer, then resend. Your entries are still here.');
+    error.code = 'details_too_long';
+    throw error;
+  }
   if (Object.values(values).some(value => /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(value))) throw new Error('One of your entries contains an unsupported character. Please retype that detail and try again.');
   if (values.email && (!/^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$/.test(values.email) || values.email.length > 254 || values.email.split('@')[0].length > 64 || values.email.startsWith('.') || values.email.includes('..') || values.email.includes('.@'))) throw new Error('Please enter a valid reply email, or leave email blank.');
   const digits = values.phone.replace(/\D/g, '');
@@ -218,6 +223,7 @@ form.addEventListener('submit', async event => {
   if (!pending && !form.reportValidity()) return;
   busy = true; submit.disabled = true;
   lockSubmitted();
+  let detailsTooLong = false;
   try {
     if (!pending) { showStatus('Keeping your request and selected photos ready for a safe send…'); await preparePending(); }
     const access = accessForRequest();
@@ -272,6 +278,7 @@ form.addEventListener('submit', async event => {
     showSuccess();
     document.querySelector('#request-success').focus();
   } catch (error) {
+    detailsTooLong = error.code === 'details_too_long';
     if (pending && !pending.created && !pending.payload?.intake?.name && (error.code === 'contact_required' || error.code === 'invalid_answer_state')) {
       for (const photo of pending.photos) releasePhoto(photo.id).catch(() => {});
       try { sessionStorage.removeItem(REQUEST_KEY); } catch { /* The customer can still add a name or text John. */ }
@@ -292,6 +299,11 @@ form.addEventListener('submit', async event => {
     busy = false; submit.disabled = false;
     if (pending && !pending.complete) displayPhotos();
     if (!pending) { fieldset.disabled = false; photoInput.disabled = false; if (cameraInput) cameraInput.disabled = false; for (const button of photoList.querySelectorAll('button')) button.disabled = false; }
+    if (detailsTooLong) {
+      const notes = form.elements.details;
+      notes.closest('details').open = true;
+      notes.focus();
+    }
   }
 });
 
