@@ -44,6 +44,17 @@ textarea { resize: vertical; }
 #list button strong { display: block; font-size: 17px; }
 #list button div, #list button small { font-size: 14px; color: var(--muted); }
 #list button[aria-current=true] { border-left-color: var(--accent); background: var(--raised); }
+.request-filters { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 8px; }
+.request-filters button { min-height: 44px; }
+.request-filters [aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+#requests-summary { margin: 6px 0 10px; }
+#owner-dashboard { margin-top: 28px; }
+.request-brief { border-block: 1px solid var(--line); padding: 12px 0; margin: 16px 0; }
+.request-brief dl { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,2fr); column-gap: 12px; margin: 8px 0 0; }
+.request-brief dt { color: var(--muted); }
+.request-brief dd { margin: 0 0 8px; overflow-wrap: anywhere; }
+#request-notes { white-space: pre-wrap; overflow-wrap: anywhere; }
+#estimate-heading { scroll-margin-top: 20px; }
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 26px; }
 #customer { font-size: 28px; overflow-wrap: anywhere; }
 #phone, #customer-email { display: inline-flex; min-height: 44px; align-items: center; }
@@ -89,10 +100,10 @@ summary { cursor: pointer; font-weight: 600; min-height: 48px; padding: 14px 0; 
 <p id="status" role="status" aria-live="polite"></p>
 ${dashboardHTML}
 <section id="login" class="panel"><h2>Open the private inbox</h2><p>Enter the owner access key. It stays in this page's memory and is cleared when this page closes or reloads.</p><form id="login-form"><label for="owner-key">Owner access key</label><input id="owner-key" type="password" autocomplete="off" required><div class="actions"><button>Open inbox</button></div></form></section>
-<section id="inbox" hidden><div class="actions"><button id="refresh" class="secondary">Refresh messages</button><button id="lock" class="secondary">Lock inbox</button></div><p class="muted">Website messages are saved here. Open a request for its email alert status. No text alerts or calendar are connected.</p><div id="layout"><aside aria-labelledby="requests-heading"><h2 id="requests-heading" tabindex="-1">Requests</h2><div id="list"></div><div class="actions"><button id="more" hidden class="secondary">Load older requests</button></div></aside>
-<article class="panel"><div id="empty">Choose a request to read it and reply.</div><div id="selected" hidden><a class="back-to-requests" href="#requests-heading">Back to requests</a><h2 id="customer" tabindex="-1"></h2><a id="phone"></a><p><a id="customer-email" hidden></a></p><p id="email-note" class="muted" hidden>Email replies go directly to the customer and are separate from this website conversation.</p><p id="notification-status" class="muted" role="status"></p><p id="created" class="muted"></p><section aria-labelledby="photos-heading"><h3 id="photos-heading">Customer photos</h3><div id="photos" class="photos"></div><p id="photo-status" role="status"></p><button type="button" id="retry-photos" class="secondary" hidden>Retry loading photos</button></section><div id="messages" aria-label="Saved conversation"></div><button id="more-messages" hidden class="secondary">Load more messages</button><p id="access-status" class="muted"></p><form id="reply-form"><label for="reply">Reply to this customer</label><textarea id="reply" rows="4" maxlength="4000" required></textarea><div class="actions"><button id="send">Save reply</button><button type="button" id="retry" class="secondary" hidden>Check and retry pending reply</button></div><p class="muted">Replies appear through the customer's private website return link. Saving a reply does not send an SMS or email.</p></form>
+<section id="inbox" hidden><div class="actions"><button id="refresh" class="secondary">Refresh messages</button><button id="lock" class="secondary">Lock inbox</button></div><p class="muted">Website messages are saved here. Open a request for its email alert status. No text alerts or calendar are connected.</p><div id="layout"><aside aria-labelledby="requests-heading"><h2 id="requests-heading" tabindex="-1">Requests</h2><div class="request-filters" aria-label="Filter loaded requests" role="group"><button type="button" id="filter-all" class="secondary" aria-pressed="true">All</button><button type="button" id="filter-gutters" class="secondary" aria-pressed="false">Gutters</button></div><p id="requests-summary" class="muted" role="status"></p><div id="list"></div><div class="actions"><button id="more" hidden class="secondary">Load older requests</button></div></aside>
+<article class="panel"><div id="empty">Choose a request to read it and reply.</div><div id="selected" hidden><a class="back-to-requests" href="#requests-heading">Back to requests</a><h2 id="customer" tabindex="-1"></h2><a id="phone"></a><p><a id="customer-email" hidden></a></p><p id="email-note" class="muted" hidden>Email replies go directly to the customer and are separate from this website conversation.</p><p id="notification-status" class="muted" role="status"></p><p id="created" class="muted"></p><section class="request-brief" aria-labelledby="request-brief-heading"><h3 id="request-brief-heading">Customer’s project details</h3><p class="muted">As submitted. Confirm measurements and scope before quoting.</p><dl><dt>Address</dt><dd id="request-address"></dd><dt>Stories</dt><dd id="request-stories"></dd><dt>Gutter length</dt><dd id="request-length"></dd></dl><p id="request-notes"></p><div class="actions"><button type="button" id="jump-estimate" class="secondary">Go to estimate</button></div></section><section aria-labelledby="photos-heading"><h3 id="photos-heading">Customer photos</h3><div id="photos" class="photos"></div><p id="photo-status" role="status"></p><button type="button" id="retry-photos" class="secondary" hidden>Retry loading photos</button></section><div id="messages" aria-label="Saved conversation"></div><button id="more-messages" hidden class="secondary">Load more messages</button><p id="access-status" class="muted"></p><form id="reply-form"><label for="reply">Reply to this customer</label><textarea id="reply" rows="4" maxlength="4000" required></textarea><div class="actions"><button id="send">Save reply</button><button type="button" id="retry" class="secondary" hidden>Check and retry pending reply</button></div><p class="muted">Replies appear through the customer's private website return link. Saving a reply does not send an SMS or email.</p></form>
 <details><summary>Quote details</summary><p class="muted">Use John's measurements and units. Blank fields stay blank; no length or price formula has been defined.</p><form id="quote-form"><div class="quote-grid"><div><label for="address">Customer address</label><input id="address" maxlength="300"></div><div><label for="size_of_home">Size of home</label><input id="size_of_home" maxlength="100"></div><div><label for="stories">Single or double story</label><select id="stories"><option value="">Not provided</option><option value="1">Single story</option><option value="2">Double story</option></select></div><div><label for="gutter_length">Gutter length</label><input id="gutter_length" maxlength="100"></div></div><div class="actions"><button>Save quote details</button></div></form></details>
-<section class="estimate-section" aria-labelledby="estimate-heading"><h3 id="estimate-heading">Write the estimate</h3><p class="muted">Review the photos, customer request, and quote details above. Enter your own scope and price. Drafts stay private until you preview and send.</p><p id="estimate-saved" role="status"></p><form id="estimate-form"><label for="estimate-scope">Work included</label><textarea id="estimate-scope" rows="5" maxlength="4000" required></textarea><label for="estimate-amount">Estimate amount · USD</label><input id="estimate-amount" inputmode="decimal" placeholder="1250.00" pattern="(?:0|[1-9][0-9]{0,7})(?:[.][0-9]{1,2})?" required><label for="estimate-notes">Notes or conditions (optional)</label><textarea id="estimate-notes" rows="3" maxlength="2000"></textarea><div class="actions"><button type="button" id="estimate-preview-button" class="secondary">Preview estimate</button><button id="estimate-save">Save private draft</button><button type="button" id="estimate-retry" class="secondary" hidden>Retry pending estimate action</button></div></form><section id="estimate-preview" class="estimate-preview" hidden aria-labelledby="estimate-preview-heading"><p class="muted">CUSTOMER ESTIMATE PREVIEW</p><h3 id="estimate-preview-heading">Everything Screen and Gutters</h3><p id="estimate-number"></p><h4>Work included</h4><p id="preview-scope"></p><h4>Amount</h4><p id="preview-amount" class="estimate-total"></p><h4>Notes and conditions</h4><p id="preview-notes"></p><p>John Wisdom · (239) 355-3686</p></section><div class="actions"><button type="button" id="estimate-send" disabled>Send estimate to customer</button></div><p class="muted">Send publishes the saved estimate on this customer's private website page. No email or SMS is sent.</p></section>
+<section class="estimate-section" aria-labelledby="estimate-heading"><h3 id="estimate-heading" tabindex="-1">Write the estimate</h3><p class="muted">Review the photos, customer request, and quote details above. Enter your own scope and price. Drafts stay private until you preview and send.</p><p id="estimate-saved" role="status"></p><form id="estimate-form"><label for="estimate-scope">Work included</label><textarea id="estimate-scope" rows="5" maxlength="4000" required></textarea><label for="estimate-amount">Estimate amount · USD</label><input id="estimate-amount" inputmode="decimal" placeholder="1250.00" pattern="(?:0|[1-9][0-9]{0,7})(?:[.][0-9]{1,2})?" required><label for="estimate-notes">Notes or conditions (optional)</label><textarea id="estimate-notes" rows="3" maxlength="2000"></textarea><div class="actions"><button type="button" id="estimate-preview-button" class="secondary">Preview estimate</button><button id="estimate-save">Save private draft</button><button type="button" id="estimate-retry" class="secondary" hidden>Retry pending estimate action</button></div></form><section id="estimate-preview" class="estimate-preview" hidden aria-labelledby="estimate-preview-heading"><p class="muted">CUSTOMER ESTIMATE PREVIEW</p><h3 id="estimate-preview-heading">Everything Screen and Gutters</h3><p id="estimate-number"></p><h4>Work included</h4><p id="preview-scope"></p><h4>Amount</h4><p id="preview-amount" class="estimate-total"></p><h4>Notes and conditions</h4><p id="preview-notes"></p><p>John Wisdom · (239) 355-3686</p></section><div class="actions"><button type="button" id="estimate-send" disabled>Send estimate to customer</button></div><p class="muted">Send publishes the saved estimate on this customer's private website page. No email or SMS is sent.</p></section>
 <details><summary>Private return access</summary><p>Revoke only if this customer's private link should stop working. Saved messages are retained.</p><button id="revoke" class="secondary">Revoke this return link</button></details></div></article></div></section>
 <script type="module">
 ${dashboardScript}
@@ -101,7 +112,7 @@ const PENDING_KEY='gutters-owner-pending-v1',ESTIMATE_PENDING_KEY='gutters-owner
 let pendingEstimate=null,loadedEstimate=null,previewSignature='',guestActive=false,photoConversation=null,loadedSelection=null,photoRows=[],photoLoading=false,sessionVersion=0;let sessionAbort=new AbortController(),photoAbort=new AbortController();const photoURLs=new Map();
 try{const encoded=sessionStorage.getItem(PENDING_KEY);if(encoded){const value=JSON.parse(encoded);if(!value||!UUID.test(value.id)||!UUID.test(value.operationId)||typeof value.body!=='string'||!value.body.trim()||value.body.length>4000)throw Error();pending=value;}const probe=PENDING_KEY+'-probe';sessionStorage.setItem(probe,'1');sessionStorage.removeItem(probe);}catch{storageReady=false;}
 try{const encoded=sessionStorage.getItem(ESTIMATE_PENDING_KEY);if(encoded){const value=JSON.parse(encoded);if(!value||!UUID.test(value.id)||!UUID.test(value.operationId)||!['draft','publish'].includes(value.kind)||value.kind==='publish'&&!UUID.test(value.estimateId)||value.kind==='draft'&&(!value.input||typeof value.input.scope!=='string'||typeof value.input.amount!=='string'))throw Error();pendingEstimate=value;}}catch{storageReady=false;}
-const saved=new Map();
+const saved=new Map();let requestFilter='all';
 const dashboard=createOwnerDashboard({api,active:()=>Boolean(token)&&!$('inbox').hidden});
 function say(value){$('status').textContent=value;}
 function el(tag,text,cls){const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(cls)node.className=cls;return node;}
@@ -134,14 +145,16 @@ async function api(path,{method='GET',body}={}){
 function clearPhotos(){photoAbort.abort();photoAbort=new AbortController();photoLoading=false;photoRows=[];for(const value of photoURLs.values())URL.revokeObjectURL(value);photoURLs.clear();photoConversation=null;$('photos').replaceChildren();$('photo-status').textContent='';$('retry-photos').hidden=true;}
 function clearSelection(){
   loadedSelection=null;guestActive=false;clearPhotos();loadedEstimate=null;previewSignature='';
-  for(const id of ['customer','phone','customer-email','created','messages','access-status','notification-status','estimate-saved','estimate-number','preview-scope','preview-amount','preview-notes'])$(id).textContent='';
+  for(const id of ['customer','phone','customer-email','created','request-address','request-stories','request-length','request-notes','messages','access-status','notification-status','estimate-saved','estimate-number','preview-scope','preview-amount','preview-notes'])$(id).textContent='';
   $('phone').removeAttribute('href');$('customer-email').removeAttribute('href');$('customer-email').hidden=true;$('email-note').hidden=true;
   for(const id of ['address','size_of_home','stories','gutter_length','reply','estimate-scope','estimate-amount','estimate-notes'])$(id).value='';
   $('estimate-preview').hidden=true;$('more-messages').hidden=true;
 }
 function lockInbox(){
   dashboard.clear();
-  sessionVersion++;sessionAbort.abort();token='';current=null;generation++;busy=false;clearSelection();saved.clear();$('list').replaceChildren();
+  sessionVersion++;sessionAbort.abort();token='';current=null;generation++;busy=false;clearSelection();saved.clear();nextCursor=null;requestFilter='all';
+  $('list').replaceChildren();$('requests-summary').textContent='';$('more').hidden=true;
+  $('filter-all').setAttribute('aria-pressed','true');$('filter-gutters').setAttribute('aria-pressed','false');
   $('inbox').hidden=true;$('login').hidden=false;$('selected').hidden=true;$('empty').hidden=false;controls();
   say(pending||pendingEstimate?'Inbox locked. The pending action remains in this tab for recovery after sign-in.':'Inbox locked.');
 }
@@ -193,7 +206,27 @@ async function sendEstimatePending(){
   say(saved.kind==='draft'?'Private estimate draft saved and read back. Preview it, then choose Send estimate to customer.':'Estimate sent to the customer’s private website page and read back. No SMS or email was sent.');
 }
 async function work(fn){if(busy)return;const epoch=sessionVersion;busy=true;controls();try{await fn();}catch(error){if(epoch===sessionVersion)say(error.message);}finally{if(epoch===sessionVersion){busy=false;controls();}}}
-async function list(append=false){const out=await api('/conversations'+(append&&nextCursor?'?cursor='+encodeURIComponent(nextCursor):''));if(!append){saved.clear();$('list').replaceChildren();}for(const item of out.conversations){saved.set(item.id,item);const button=el('button');button.dataset.id=item.id;button.append(el('strong',item.name||item.phone||'No name provided'),el('div',new Date(item.createdAt).toLocaleString()),el('small',item.lastRole==='customer'?'Customer message most recent':'Saved conversation'));button.setAttribute('aria-current',String(current===item.id));button.addEventListener('click',()=>work(()=>select(item.id)));$('list').append(button);}nextCursor=out.nextCursor;$('more').hidden=!nextCursor;if(!saved.size)$('list').append(el('p','No website requests yet.'));}
+function renderList(){
+  const gutters=requestFilter==='gutters';
+  const rows=[...saved.values()].filter(item=>!gutters||item.category==='Gutters'||item.category==='Gutter guards');
+  $('filter-all').setAttribute('aria-pressed',String(!gutters));
+  $('filter-gutters').setAttribute('aria-pressed',String(gutters));
+  $('list').replaceChildren();
+  $('requests-summary').textContent=rows.length+' of '+saved.size+' loaded requests shown.'+(nextCursor?' Load older requests to check the rest.':'');
+  for(const item of rows){
+    const button=el('button');button.dataset.id=item.id;
+    button.append(el('strong',item.name||item.phone||'No name provided'),el('div',(item.category||'Job type not specified')+' · '+new Date(item.createdAt).toLocaleString()),el('small',item.lastRole==='customer'?'Latest message from customer':'Saved conversation'));
+    button.setAttribute('aria-current',String(current===item.id));button.addEventListener('click',()=>work(()=>select(item.id)));$('list').append(button);
+  }
+  $('more').hidden=!nextCursor;
+  if(!rows.length)$('list').append(el('p',gutters?(nextCursor?'No gutter requests in the loaded list. Load older requests to continue.':'No requests in this list are labeled Gutters or Gutter guards.'):'No website requests yet.'));
+}
+async function list(append=false){
+  const out=await api('/conversations'+(append&&nextCursor?'?cursor='+encodeURIComponent(nextCursor):''));
+  if(!append)saved.clear();
+  for(const item of out.conversations)saved.set(item.id,item);
+  nextCursor=out.nextCursor;renderList();
+}
 function renderMessages(rows,replace=false){if(replace)$('messages').replaceChildren();for(const row of rows){const block=el('div',undefined,'message '+row.role);block.append(el('strong',({customer:'Customer',owner:'John',guide:'Website question'})[row.role]+' · '+new Date(row.createdAt).toLocaleString()),el('span',row.body));$('messages').append(block);}}
 async function readMessages(replace=false){
   const id=current,version=generation;if(!id)return;
@@ -202,6 +235,11 @@ async function readMessages(replace=false){
   if(replace||loadedSelection!==id){
     $('customer').textContent=out.conversation.repair.name||'Customer';const phone=out.conversation.repair.phone||'';$('phone').textContent=phone;$('phone').href='tel:'+phone.replace(/[^+0-9]/g,'');
     const email=out.conversation.repair.email||'';$('customer-email').textContent=email;$('customer-email').hidden=!email;$('email-note').hidden=!email;if(email)$('customer-email').href='mailto:'+encodeURIComponent(email).replace('%40','@');else $('customer-email').removeAttribute('href');
+    const project=out.conversation.repair;
+    $('request-address').textContent=project.address||'Not provided';
+    $('request-stories').textContent=project.stories||'Not provided';
+    $('request-length').textContent=project.gutterLength||'Not provided';
+    $('request-notes').textContent=project.details||'No project notes provided.';
     const received=saved.get(id)?.createdAt;
     $('created').textContent=received?'Received '+new Date(received).toLocaleString():'Website request';for(const key of ['address','size_of_home','stories','gutter_length'])$(key).value=out.quoteDetails?.[key]??'';
     loadEstimate(out.estimates?.[0]||out.estimate||null);if(pendingEstimate?.kind==='draft')for(const key of ['scope','amount','notes'])$('estimate-'+key).value=pendingEstimate.input[key]||'';
@@ -228,6 +266,9 @@ async function sendPending(){
 }
 $('login-form').addEventListener('submit',event=>{event.preventDefault();work(async()=>{const epoch=sessionVersion;token=$('owner-key').value;sessionAbort=new AbortController();$('owner-key').value='';try{await list();$('login').hidden=true;$('inbox').hidden=false;if(pending||pendingEstimate){await select(pending?.id||pendingEstimate.id);if(selectionReady())say('An action was pending before this page reloaded. Use its retry button to confirm the original operation.');}else say(storageReady?'Private inbox open.':'This tab cannot preserve pending actions. You can read messages, but sending is disabled.');void dashboard.refresh();}catch(error){if(epoch===sessionVersion){lockInbox();say('The inbox could not finish opening. Sign in again to retry. '+error.message);}throw error;}});});
 $('lock').addEventListener('click',lockInbox);
+$('filter-all').addEventListener('click',()=>{requestFilter='all';renderList();});
+$('filter-gutters').addEventListener('click',()=>{requestFilter='gutters';renderList();});
+$('jump-estimate').addEventListener('click',()=>{$('estimate-heading').focus();});
 $('refresh').addEventListener('click',()=>work(async()=>{await list();if(current){if(selectionReady())await readMessages();else await select(current);}if(token){say('Saved messages refreshed.');void dashboard.refresh();}}));$('more').addEventListener('click',()=>work(()=>list(true)));$('more-messages').addEventListener('click',()=>work(()=>readMessages()));
 $('retry-photos').addEventListener('click',()=>{if(selectionReady()&&!photoLoading)void showPhotos(photoRows);});
 $('reply-form').addEventListener('submit',event=>{event.preventDefault();work(async()=>{const scope=selectedScope();if(pending)return;const body=$('reply').value.trim();if(!body)return;rememberPending({id:scope.id,operationId:crypto.randomUUID(),body});controls();await sendPending();});});$('retry').addEventListener('click',()=>work(sendPending));
