@@ -130,6 +130,7 @@ function start() {
   const notifications=notificationConfig();
   if(notifications&&!publicOrigin.startsWith('https://'))throw Error('Email alerts require the canonical HTTPS service origin.');
   const app=createApp({
+    blogEnabled:process.env.GUTTERS_BLOG_ENABLED==='true',
     dbPath:path.resolve(process.env.GUTTERS_DB_PATH||'data/gutters.sqlite3'),ownerToken:process.env.GUTTERS_OWNER_TOKEN,
     publicOrigin,allowedOrigins,notifications,clientKey:request=>request.headers.get('x-gutters-client-key')||'unknown',
     siteRoot:process.env.GUTTERS_SERVE_SITE==='true'?fileURLToPath(new URL('../../site/',import.meta.url)):null,
