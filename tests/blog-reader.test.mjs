@@ -104,3 +104,44 @@ test('an unapproved media URL in an inconsistent API response cannot create an e
   assert.equal(requests.length, 1);
   assert.equal(doc.querySelector('[src*="media.example.invalid"], [href*="media.example.invalid"]'), null);
 });
+
+test('plain and campaign-tagged article links load the same article without forwarding tags', async t => {
+  for (const query of [
+    '?post=synthetic-post',
+    '?post=synthetic-post&utm_source=newsletter&utm_medium=email',
+    '?post=synthetic-post&gclid=sample-click',
+    '?utm_campaign=spring&post=synthetic-post&gclid=sample-click',
+  ]) {
+    const detail = {...summary, body: 'Synthetic article.', media: []};
+    const {doc, requests} = render(t, query, Response.json(detail));
+    await eventually(() => doc.querySelector('h1').textContent === summary.title);
+    assert.deepEqual(requests.map(request => request.url), [api + '/blog/posts/' + summary.slug]);
+    assert.equal(doc.querySelector('link[rel="canonical"]').href, website + '/blog.html?post=' + summary.slug);
+  }
+});
+
+test('the list, pagination request, and retry link omit campaign fields', async t => {
+  const {doc, requests} = render(t, '?utm_source=newsletter&gclid=sample', Response.json({posts: []}));
+  await eventually(() => doc.querySelector('#blog-status').textContent.includes('No posts'));
+  assert.equal(doc.querySelector('#all-posts').hidden, true);
+  assert.equal(requests[0].url, api + '/blog/posts');
+
+  const query = '?cursor=' + encodeURIComponent(summary.publishedAt + '|' + summary.slug);
+  const failed = render(t, query + '&utm_content=sample', new Response('', {status: 503}));
+  const retry = await eventually(() => [...failed.doc.links].find(a => a.textContent === 'Try again'));
+  assert.equal(failed.requests[0].url, api + '/blog/posts' + query);
+  assert.equal(retry.href, website + '/blog.html' + query);
+});
+
+test('campaign fields preserve strict route validation', async t => {
+  for (const route of [
+    'post=synthetic-post&post=synthetic-post', 'cursor=one&cursor=two',
+    'post=synthetic-post&cursor=one', 'post=Uppercase', 'post=bad%2Fslug',
+    'post=%73ynthetic-post', 'post=synthetic-post&unknown=1', 'post=synthetic-post&utm_unknown=one',
+    'utm_campaign=one&?post=synthetic-post',
+  ]) {
+    const {doc, requests} = render(t, '?' + route + '&utm_source=sample', Response.json({posts: []}));
+    await eventually(() => doc.querySelector('#blog-status').textContent === 'This blog link is unavailable.');
+    assert.equal(requests.length, 0, route);
+  }
+});

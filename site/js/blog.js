@@ -115,6 +115,12 @@
   }
 
   async function load() {
+    // Preserve the raw spelling of route fields for the canonical slug check.
+    const campaignKeys = new Set(['gclid', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_id',
+      'utm_term', 'utm_content', 'utm_source_platform', 'utm_creative_format', 'utm_marketing_tactic']);
+    const routeQuery = page.search.slice(1).split('&')
+      .filter(field => !campaignKeys.has(field.split('=', 1)[0])).join('&');
+    page.search = routeQuery ? '?' + routeQuery : '';
     const slug = page.searchParams.get('post');
     const cursor = page.searchParams.get('cursor');
     back.hidden = !page.search;
