@@ -97,6 +97,55 @@ test('phone and a job type can be saved without a name', async () => {
   } finally { dom.window.close(); }
 });
 
+for (const fixture of [
+  {name: 'fast gutter request', job: 'Gutters', extras: false, expected: 'Job type: Gutters'},
+  {name: 'gutter measurements and preferences', job: 'Gutters', extras: true,
+    expected: 'Job type: Gutters\n\nOptional gutter details (customer-provided):\nGutter style preference: Basic sectional (home-center style)\nApprox. straight sections: front 30 ft, back 25 ft\nCorners / turns: 0\nDownspouts: 2\nSection height: Mixed heights\n\nAdditional customer notes:\nThe rear section overflows.'},
+  {name: 'screen request after changing job type', job: 'Screens', extras: true,
+    expected: 'Job type: Screens\n\nAdditional customer notes:\nThe rear section overflows.'},
+]) {
+  test(fixture.name + ' retains the established request payload and receipt', async () => {
+    const creates = [];
+    const dom = await load((window, path, options) => {
+      if (path === '/conversations') {
+        const body = JSON.parse(options.body);
+        creates.push(body);
+        return Promise.resolve(json({ok: true, conversation: {id: body.conversationId}, receipt: {operationId: body.operationId, sequence: 2}}));
+      }
+      return Promise.resolve(json({ok: true, conversation: {id: creates[0].conversationId}, messages: [], photos: [], cursor: 0}));
+    });
+    try {
+      const doc = dom.window.document;
+      assert.equal(doc.querySelector('#gutter-project').hidden, true);
+      doc.querySelector('input[name="jobType"][value="Gutters"]').click();
+      assert.equal(doc.querySelector('#gutter-project').hidden, false);
+      assert.equal(doc.querySelector('#gutter-project').open, false);
+      doc.querySelector('#phone').value = '239-555-0199';
+      if (fixture.extras) {
+        doc.querySelector('#address').value = '100 Test Fixture Lane';
+        doc.querySelector('#gutter-style').value = 'sectional';
+        doc.querySelector('#gutter-runs').value = 'front 30 ft, back 25 ft';
+        doc.querySelector('#gutter-turns').value = '0';
+        doc.querySelector('#gutter-downspouts').value = '2';
+        doc.querySelector('#gutter-height').value = 'mixed';
+        doc.querySelector('#details').value = 'The rear section overflows.';
+      }
+      if (fixture.job !== 'Gutters') {
+        doc.querySelector('input[name="jobType"][value="Screens"]').click();
+        assert.equal(doc.querySelector('#gutter-project').hidden, true);
+        assert.equal(doc.querySelector('#gutter-project-fields').disabled, true);
+      }
+      doc.querySelector('#estimate-form').requestSubmit();
+      await waitFor(() => !doc.querySelector('#request-success').hidden);
+      assert.equal(creates.length, 1);
+      assert.equal(creates[0].intake.details, fixture.expected);
+      assert.equal(creates[0].intake.address, fixture.extras ? '100 Test Fixture Lane' : undefined);
+      assert.equal(Object.hasOwn(creates[0].intake, 'gutterStyle'), false);
+      assert.equal(Object.hasOwn(creates[0].intake, 'gutterTurns'), false);
+    } finally { dom.window.close(); }
+  });
+}
+
 test('an empty phone number does not send a request', async () => {
   let created = 0;
   const dom = await load(() => { created++; return Promise.resolve(json({ok: false})); });

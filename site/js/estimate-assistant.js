@@ -341,7 +341,8 @@ if (form && root) {
     else output.push('- No priced line items are available from the supplied details.');
     if (estimate.references.length) output.push('Price references requiring owner confirmation:', ...estimate.references.map(item => '- ' + item));
     if (estimate.lines.length) {
-      output.push(estimate.minimum === estimate.maximum ? 'Preliminary subtotal for listed items: ' + formatMoney(estimate.minimum) : 'Preliminary range for listed items: ' + formatMoney(estimate.minimum) + ' to ' + formatMoney(estimate.maximum));
+      const scope = state.answers.service === 'gutters' ? ' (standard seamless, known items only)' : ' for listed items';
+      output.push(estimate.minimum === estimate.maximum ? 'Preliminary subtotal' + scope + ': ' + formatMoney(estimate.minimum) : 'Preliminary range' + scope + ': ' + formatMoney(estimate.minimum) + ' to ' + formatMoney(estimate.maximum));
     } else {
       output.push('Preliminary subtotal: not calculated.');
     }
@@ -350,8 +351,16 @@ if (form && root) {
     return output.join('\n');
   }
 
-  function renderEstimate() {
-    const estimate = calculateEstimate(state.answers, state.catalog);
+  function renderEstimate({restoreFocus = true} = {}) {
+    const gutterStyle = form.querySelector('input[name="jobType"]:checked')?.value === 'Gutters'
+      ? form.elements.gutterStyle.value : '';
+    const unsupportedStyle = state.answers.service === 'gutters' && ['sectional', 'custom'].includes(gutterStyle);
+    const estimate = unsupportedStyle
+      ? {lines: [], references: [], review: ['John confirms availability and pricing for this gutter style. The standard seamless rates do not apply.']}
+      : calculateEstimate(state.answers, state.catalog);
+    if (!unsupportedStyle && state.answers.service === 'gutters') {
+      estimate.review.push('Standard seamless, known items only. John reviews corners, cutting, bending and any other work not listed.');
+    }
     step.hidden = true;
     actions.hidden = true;
     result.hidden = false;
@@ -380,18 +389,21 @@ if (form && root) {
     }
     referencesList.closest('.assistant-review-block').hidden = !estimate.references.length;
     reviewList.closest('.assistant-review-block').hidden = !estimate.review.length;
+    const scope = state.answers.service === 'gutters' ? ' (standard seamless, known items only)' : ' for listed items';
     total.textContent = estimate.lines.length
       ? estimate.minimum === estimate.maximum
-        ? 'Preliminary subtotal for listed items: ' + formatMoney(estimate.minimum)
-        : 'Preliminary range for listed items: ' + formatMoney(estimate.minimum) + ' to ' + formatMoney(estimate.maximum)
+        ? 'Preliminary subtotal' + scope + ': ' + formatMoney(estimate.minimum)
+        : 'Preliminary range' + scope + ': ' + formatMoney(estimate.minimum) + ' to ' + formatMoney(estimate.maximum)
       : 'No preliminary subtotal is available from the supplied details.';
     summary.value = makeSummary(estimate);
     syncLegacyFields();
     requestFields.hidden = false;
     photoSection.hidden = false;
     submitSection.hidden = false;
-    renderHistoryMessage('assistant', 'That covers the project questions. Review the preliminary breakdown, then send your photo and phone number above. Name and address are optional.');
-    document.querySelector('#phone')?.focus();
+    if (restoreFocus) {
+      renderHistoryMessage('assistant', 'That covers the project questions. Review the preliminary breakdown, then send your photo and phone number above. Name and address are optional.');
+      document.querySelector('#phone')?.focus();
+    }
   }
 
   function syncLegacyFields() {
@@ -509,6 +521,12 @@ if (form && root) {
     renderQuestion();
   });
   document.querySelector('#assistant-edit').addEventListener('click', startReviewEdit);
+  form.addEventListener('change', event => {
+    if (!result.hidden && state.answers.service === 'gutters' &&
+        (event.target === form.elements.gutterStyle || event.target.name === 'jobType')) {
+      renderEstimate({restoreFocus: false});
+    }
+  });
   document.querySelector('#start-another-request').addEventListener('click', startAssistant);
   step.addEventListener('keydown', event => {
     if (event.key === 'Enter' && !event.isComposing && event.target.matches('input[type="text"],input[type="number"]')) {

@@ -39,6 +39,25 @@
                 <label class="job-type"><input type="radio" name="jobType" value="Other">Other</label>
               </div></fieldset>
               <div class="request-fields-grid"><div class="request-field"><label for="name">Your name <span>Optional</span></label><input id="name" name="name" autocomplete="section-estimate name" maxlength="100" placeholder="Name John should use"></div><div class="request-field"><label for="address">Project address <span>Optional</span></label><input id="address" name="address" autocomplete="section-estimate street-address" maxlength="300" placeholder="Street address and city"></div></div>
+              <details id="gutter-project" class="request-more" hidden>
+                <summary>Optional: compare gutter options and add measurements</summary>
+                <fieldset id="gutter-project-fields" disabled>
+                  <legend class="sr-only">Optional gutter style and measurements</legend>
+                  <p class="request-helper">Rough lengths and corners help John spot simpler jobs that may cost less and allow for extra cutting or bending before you get a quote. Leave anything you don't know blank. No ladder needed.</p>
+                  <div class="request-field"><label for="gutter-style">Gutter style <span>Optional</span></label><select id="gutter-style" name="gutterStyle" aria-describedby="gutter-style-help"><option value="">Not sure / show John my project</option><option value="sectional">Basic sectional (home-center style)</option><option value="seamless">Standard seamless</option><option value="custom">Premium / custom</option></select></div>
+                  <ul id="gutter-style-help" class="gutter-style-help">
+                    <li><strong>Basic sectional:</strong> Prefabricated pieces joined on site; ask John about availability and price.</li>
+                    <li><strong>Standard seamless:</strong> Continuous straight runs cut to fit; the guide below previews known items.</li>
+                    <li><strong>Premium / custom:</strong> Ask about finishes, profiles, or complex runs; John checks options and price.</li>
+                  </ul>
+                  <div class="request-field"><label for="gutter-runs">Approximate length of each straight section <span>Optional</span></label><input id="gutter-runs" name="gutterRuns" maxlength="140" placeholder="Example: front 30 ft, back 25 ft"></div>
+                  <div class="request-fields-grid">
+                    <div class="request-field"><label for="gutter-turns">Corners or turns <span>Optional</span></label><input id="gutter-turns" name="gutterTurns" type="number" inputmode="numeric" min="0" max="999" step="1" placeholder="If known"></div>
+                    <div class="request-field"><label for="gutter-downspouts">Downspouts <span>Optional</span></label><input id="gutter-downspouts" name="gutterDownspouts" type="number" inputmode="numeric" min="0" max="999" step="1" placeholder="If known"></div>
+                  </div>
+                  <div class="request-field"><label for="gutter-height">Height of the gutter sections <span>Optional</span></label><select id="gutter-height" name="gutterHeight"><option value="">Not sure</option><option value="one">One story</option><option value="two">Two stories</option><option value="mixed">Mixed heights</option><option value="other">Other height</option></select></div>
+                </fieldset>
+              </details>
               <details class="request-more"><summary>More details, if you have them</summary>
               <div class="request-field"><label for="details">Anything else John should know? <span>Optional</span></label><textarea id="details" name="details" rows="4" maxlength="4000" placeholder="Add any other details about your project."></textarea></div>
               <div id="email-field" class="request-field" hidden><label for="email">Email for a reply <span>Optional</span></label><input id="email" name="email" type="email" disabled autocomplete="email" inputmode="email" maxlength="254" spellcheck="false" aria-describedby="email-help"><p id="email-help" class="request-helper">John can reply to this address. Check your email as well as your private project page.</p></div>

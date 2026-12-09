@@ -97,12 +97,39 @@ function selectedJobType() {
   const picked = form.querySelector('input[name="jobType"]:checked')?.value || '';
   return JOB_TYPES.includes(picked) ? picked : '';
 }
+const gutterProject = document.querySelector('#gutter-project');
+const gutterProjectFields = document.querySelector('#gutter-project-fields');
+function syncGutterProject() {
+  const active = selectedJobType() === 'Gutters';
+  gutterProject.hidden = !active;
+  gutterProjectFields.disabled = !active;
+  if (!active) gutterProject.open = false;
+}
+for (const input of form.querySelectorAll('input[name="jobType"]')) input.addEventListener('change', syncGutterProject);
+gutterProjectFields.addEventListener('invalid', () => { gutterProject.open = true; }, true);
+syncGutterProject();
+function gutterProjectDetails() {
+  const {gutterStyle, gutterRuns, gutterTurns, gutterDownspouts, gutterHeight} = form.elements;
+  const runs = gutterRuns.value.trim().replace(/[\r\n\t]+/g, ' ').slice(0, 140);
+  const lines = [
+    gutterStyle.value && 'Gutter style preference: ' + gutterStyle.selectedOptions[0].textContent,
+    runs && 'Approx. straight sections: ' + runs,
+    gutterTurns.value !== '' && 'Corners / turns: ' + gutterTurns.value,
+    gutterDownspouts.value !== '' && 'Downspouts: ' + gutterDownspouts.value,
+    gutterHeight.value && 'Section height: ' + gutterHeight.selectedOptions[0].textContent
+  ].filter(Boolean);
+  return lines.length ? 'Optional gutter details (customer-provided):\n' + lines.join('\n') : '';
+}
 function buildPayload() {
   const values = Object.fromEntries(FIELDS.map(field => [field, form.elements[field].value.trim()]));
   const assistantSummary = document.querySelector('#assistant-summary')?.value.trim() || '';
   const jobType = selectedJobType();
   const parts = [];
   if (jobType) parts.push('Job type: ' + jobType);
+  if (jobType === 'Gutters') {
+    const gutterDetails = gutterProjectDetails();
+    if (gutterDetails) parts.push(gutterDetails);
+  }
   if (assistantSummary) parts.push(assistantSummary);
   if (values.details) parts.push(parts.length ? 'Additional customer notes:\n' + values.details : values.details);
   values.details = parts.join('\n\n');
@@ -154,6 +181,7 @@ document.querySelector('#start-another-request').addEventListener('click', () =>
     try { sessionStorage.removeItem(REQUEST_KEY); } catch { throw new Error('The browser could not open a new request safely. Your completed request is still available.'); }
     for (const photo of selected) URL.revokeObjectURL(photo.url);
     selected = []; pending = null; form.reset(); fieldset.disabled = false; photoInput.disabled = false; if (cameraInput) cameraInput.disabled = false;
+    syncGutterProject();
     submit.disabled = false; submit.textContent = 'Send to John →';
     document.querySelector('#request-success').hidden = true; document.querySelector('#request-entry').hidden = serviceDown;
     document.querySelector('#private-request-link').hidden = true; document.querySelector('#request-recovery')?.remove();

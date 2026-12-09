@@ -64,6 +64,22 @@ test('guided estimate advances through a gutter project and reveals the calculat
     assert.match(doc.querySelector('#gutterLength').value, /60 single-story feet; 60 two-story feet/);
     assert.equal(doc.querySelector('#request-fields').hidden, false);
     assert.equal(sessionStorage.length, 0, 'the preview does not persist or submit the request');
+
+    doc.querySelector('input[name="jobType"][value="Gutters"]').checked = true;
+    const style = doc.querySelector('#gutter-style');
+    const setStyle = value => {
+      style.value = value;
+      style.dispatchEvent(new dom.window.Event('change', {bubbles: true}));
+    };
+    for (const unavailable of ['sectional', 'custom']) {
+      setStyle(unavailable);
+      assert.match(doc.querySelector('#assistant-total').textContent, /No preliminary subtotal/);
+      assert.match(doc.querySelector('#assistant-owner-review').textContent, /John confirms availability and pricing/);
+      assert.doesNotMatch(doc.querySelector('#assistant-summary').value, /\$1,400/);
+    }
+    setStyle('seamless');
+    assert.match(doc.querySelector('#assistant-total').textContent, /standard seamless, known items only.*\$1,400\.00/);
+    assert.match(doc.querySelector('#assistant-owner-review').textContent, /corners, cutting, bending/);
   } finally {
     dom.window.close();
     for (const [key, value] of Object.entries(previous)) {
