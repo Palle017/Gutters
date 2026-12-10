@@ -33,3 +33,7 @@ body.americana.estimate-page{--request-navy:#182c3c;--request-red:#9f3e32;--requ
 @media(max-width:779px){.estimate-page .job-type:last-child{grid-column:1/-1}}
 @media(min-width:780px){.estimate-page .job-type-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:520px){.estimate-page .fastest-photo strong{font-size:18px}.estimate-page .job-type{min-height:60px;font-size:16px}}
+
+.estimate-page #gutter-project-fields{margin:0;min-width:0}
+.estimate-page .gutter-style-help{margin:0 0 20px;padding-left:20px;color:var(--request-muted);font-size:13px;line-height:1.55}
+.estimate-page .gutter-style-help li+li{margin-top:6px}

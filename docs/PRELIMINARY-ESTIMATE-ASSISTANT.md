@@ -1,5 +1,11 @@
 # Preliminary estimate assistant
 
+The quick form still takes a photo and callback number; address and all project extras are optional. Selecting Gutters offers a closed-by-default section for a style preference, rough straight section lengths, corners, downspouts and height. These customer-provided notes enter the existing private request as labeled details, without expanding the quote schema. Leaving the section blank sends the same basic request.
+
+Basic sectional (home-center style) and premium/custom are discussion options, not prices or promises that a configuration is offered. Only standard seamless uses the existing guide's rate table, and the result labels its subtotal as known items only. An explicitly different selected style suppresses the standard subtotal. No corner, cutting, bending or discount rates are inferred.
+
+An explicit quick job type takes precedence. A different guide service stays in the guide for editing but contributes no price, generated story or footage, or summary to that request. With no quick choice, a completed gutter or screen guide can supply the corresponding category. The server's aggregate notes limit stays at 4,000 characters. An over-limit request is not sent; the form reports the excess and returns focus to the intact notes so the customer can shorten them.
+
 Raj authorized this customer-facing, deterministic estimate flow on November 1, 2026, based on the prices and conditions in his screenshot handoff. The catalog is the sole rate source: [`site/pricing-catalog.json`](../site/pricing-catalog.json). The calculation code contains no hidden price table.
 
 The assistant is a guided form, not a generative AI agent. It does not call a model or send customer text to an AI provider. It handles one service per request, labels measurements as customer-provided, and asks John to review unknown details and unpriced work. The existing manual owner estimate, private draft, preview, and explicit publish flow remains the final pricing step.
