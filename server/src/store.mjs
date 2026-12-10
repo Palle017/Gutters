@@ -184,13 +184,28 @@ export function openStore(filename,{now=Date.now,notifications=null,publicOrigin
     if(!op || op.actor===(owner?'customer':'owner')) throw fail(404,'operation_unavailable');
     return {ok:true,receipt:receipt(op)};
   }
+  // A customer-provided label, never a status or authorization decision.
+  function requestCategory(row) {
+    try {
+      const details=snapshot(row).details;
+      if(typeof details!=='string')return null;
+      const [label,service]=details.split(/\r?\n/,2);
+      if(label==='Job type: Gutters')return 'Gutters';
+      if(label==='Job type: Gutter guards')return 'Gutter guards';
+      if(label==='Job type: Screens')return 'Screens';
+      if(label==='Job type: Repair')return 'Repair';
+      if(label==='Job type: Other')return 'Other';
+      if(label==='PRELIMINARY ESTIMATE — not a binding quote.'&&service==='Service: Seamless gutter installation')return 'Gutters';
+    }catch{}
+    return null;
+  }
   function list({cursor,limit=50}={}) {
     let before=null;
     if(cursor){try{before=JSON.parse(Buffer.from(cursor,'base64url').toString());if(!Array.isArray(before)||before.length!==2||typeof before[0]!=='string'||typeof before[1]!=='string')throw Error();}catch{throw fail(400,'invalid_cursor');}}
     const where=before?'WHERE (c.created_at<? OR (c.created_at=? AND c.id<?))':'';
-    const query=db.prepare(`SELECT c.id,c.name,c.phone,c.created_at,c.expires_at,c.revoked_at,(SELECT MAX(sequence) FROM messages WHERE conversation_id=c.id) AS last_sequence,(SELECT role FROM messages WHERE conversation_id=c.id ORDER BY sequence DESC LIMIT 1) AS last_role FROM conversations c ${where} ORDER BY c.created_at DESC,c.id DESC LIMIT ?`);
+    const query=db.prepare(`SELECT c.id,c.name,c.phone,c.answers_json,c.created_at,c.expires_at,c.revoked_at,(SELECT MAX(sequence) FROM messages WHERE conversation_id=c.id) AS last_sequence,(SELECT role FROM messages WHERE conversation_id=c.id ORDER BY sequence DESC LIMIT 1) AS last_role FROM conversations c ${where} ORDER BY c.created_at DESC,c.id DESC LIMIT ?`);
     const rows=before?query.all(before[0],before[0],before[1],limit):query.all(limit);
-    return {ok:true,conversations:rows.map(x=>({id:x.id,name:x.name,phone:x.phone,createdAt:x.created_at,expiresAt:x.expires_at,revoked:Boolean(x.revoked_at),lastSequence:x.last_sequence,lastRole:x.last_role})),nextCursor:rows.length===limit?Buffer.from(JSON.stringify([rows.at(-1).created_at,rows.at(-1).id])).toString('base64url'):null};
+    return {ok:true,conversations:rows.map(x=>({id:x.id,name:x.name,phone:x.phone,createdAt:x.created_at,expiresAt:x.expires_at,revoked:Boolean(x.revoked_at),lastSequence:x.last_sequence,lastRole:x.last_role,category:requestCategory(x)})),nextCursor:rows.length===limit?Buffer.from(JSON.stringify([rows.at(-1).created_at,rows.at(-1).id])).toString('base64url'):null};
   }
   function updateQuote(id,quote) {
     if(!record(id))throw fail(404,'conversation_unavailable');

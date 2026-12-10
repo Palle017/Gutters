@@ -62,3 +62,11 @@ The browser fixture uses an isolated in-memory app and loopback HTTP only. No pr
 This branch starts from main `23fb8fbaa4af30153de706525c6e4e5b98264ce5`, without PR17 or PR18. PR17 has no required Phase 1 dependency; its collector remains disabled. PR18's presentation changes stay separate. Check a temporary merge with each current head and re-run UI tests after later integration; no branch or PR18 styling should be overwritten. PR19's separate public gallery work is untouched.
 
 Rollback before release is a source revert of this PR's modules, route, store export and inbox hooks. There is no schema migration, new service, environment variable, public-site asset or data rewrite to undo. Any future release still needs its own authorization and installed-runtime verification. No production database, runtime, Pages, Google, DNS or account setting is touched by this PR.
+
+## Request review queue
+
+The private inbox stays on the existing /owner page and appears before the aggregate metrics. All lists every loaded request. Gutters shows rows labeled Gutters or Gutter guards by the customer’s existing website form; it does not infer a category from arbitrary notes. Unlabeled or ambiguous older requests remain in All. The filter applies to loaded rows; use Load older requests to continue.
+
+Open a request to see its original address, stories, gutter length and optional notes, including any dimensions, turns, downspouts or option preference the customer entered. These do not overwrite John’s editable quote fields. Go to estimate moves focus to the existing estimate form. Private draft and preview remain required before explicit publication. No service, schema, pricing or notification changes.
+
+Run the synthetic private-inbox browser check with Node 24 and Playwright: set CHROME_EXECUTABLE to an installed Chrome path or install Playwright Chromium, then run node tools/verify-owner-request-queue.mjs. It uses a temporary SQLite store and a loopback service, tests 320px and 1280px, then removes its synthetic data.
