@@ -86,3 +86,24 @@ body.americana{padding-bottom:0!important}
 .americana .process-steps li span{font-size:13px;color:#68675f}
 .americana .process-steps li a{text-decoration:underline;text-underline-offset:3px}
 @media(max-width:900px){.americana .process-steps li strong{font-size:25px}}
+
+/* Services dropdown and the Homeowner Tips menu item. */
+.americana .header nav details.nav-services{position:relative}
+.americana .header nav details.nav-services>summary{list-style:none;cursor:pointer;padding:10px 0;font:inherit;font-weight:700;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+.americana .header nav details.nav-services>summary::-webkit-details-marker{display:none}
+.americana .header nav details.nav-services>summary:hover,.americana .header nav details.nav-services.is-current>summary,.americana .header nav details.nav-services[open]>summary{color:#e5c08c}
+.americana .header nav details.nav-services>summary:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+.americana .header nav .nav-caret{font-size:.8em;transition:transform .15s}
+.americana .header nav details.nav-services[open] .nav-caret{transform:rotate(180deg)}
+.americana .header nav .nav-services-menu{position:absolute;top:calc(100% + 6px);left:-14px;z-index:30;min-width:220px;display:flex;flex-direction:column;padding:8px 0;background:var(--deep);border:1px solid #e6d7b84d;box-shadow:0 14px 28px #0006}
+.americana .header nav .nav-services-menu a{padding:11px 18px;white-space:nowrap;font-size:12px}
+.americana .header nav .nav-services-menu a:hover,.americana .header nav .nav-services-menu a[aria-current=page]{color:#e5c08c;background:#ffffff0a}
+.americana .header nav a.nav-tips{padding:8px 13px;border:1px solid #e5c08c80;border-radius:999px;color:#e5c08c;white-space:nowrap;background:#e5c08c14}
+.americana .header nav a.nav-tips:hover,.americana .header nav a.nav-tips[aria-current]{background:#e5c08c2e;border-color:#e5c08c}
+@media(max-width:900px){
+.americana .header nav details.nav-services{width:100%}
+.americana .header nav details.nav-services>summary{display:flex;justify-content:space-between;padding:12px}
+.americana .header nav .nav-services-menu{position:static;min-width:0;padding:0 0 6px;margin:0 0 4px 12px;border:0;border-left:2px solid #e5c08c66;box-shadow:none;background:transparent}
+.americana .header nav .nav-services-menu a{padding:11px 16px;font-size:12px}
+.americana .header nav a.nav-tips{align-self:flex-start;margin:6px 12px}
+}
