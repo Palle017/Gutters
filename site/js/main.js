@@ -23,4 +23,20 @@
     dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close();});
     dialog.addEventListener('close',()=>opener?.focus());
   }
+
+  const groups=[...document.querySelectorAll('details.nav-services')];
+  const closeGroups=except=>groups.forEach(g=>{if(g!==except)g.open=false;});
+  groups.forEach(group=>{
+    const summary=group.querySelector('summary');
+    group.addEventListener('toggle',()=>{if(group.open)closeGroups(group);});
+    group.addEventListener('keydown',event=>{
+      if(event.key==='Escape'&&group.open){event.stopPropagation();group.open=false;summary.focus();}
+    });
+  });
+  document.addEventListener('click',event=>{if(!groups.some(g=>g.contains(event.target)))closeGroups();});
+  document.addEventListener('keydown',event=>{
+    if(event.key!=='Escape')return;
+    const open=groups.find(g=>g.open);
+    if(open){open.open=false;open.querySelector('summary').focus();}
+  });
 })();
