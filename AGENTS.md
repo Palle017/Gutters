@@ -23,3 +23,9 @@ Reuse the public Fixing Fort Myers conversation patterns with attribution. No Gu
 Do not publish databases, owner tokens, private return links, service environment files or customer details. The static build must include only `site/`. Deploy the server only to its own directory, user and loopback listener; preserve existing Ubuntu services and network routes.
 
 Windows shell: write Python/JavaScript to files before execution; no inline `python -c`, `node -e`, `&&` or `||` in PowerShell. Use Node 24 or later. Run meaningful SQLite durability/retry/auth tests, frontend tests and static link/build checks before pushing. Record prepared, running and publicly reachable states separately.
+
+## Finish your git work
+
+Before you end a task: commit your work to a branch, check it for secrets, push it, and open a PR. Never leave uncommitted files. Before you start a task, finish or report any open branch on the same topic. Keep one branch per task.
+
+_Source: wording proposed by Claude and approved by Raj on 2026-12-22 with "Yes go aheaf" (project message cmsg_01Y8RZH6or2qdQPGDYnQwFCuHKsi2mSK28XGZnK2iu7JF7)._
