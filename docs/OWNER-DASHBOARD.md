@@ -65,7 +65,7 @@ Rollback before release is a source revert of this PR's modules, route, store ex
 
 ## Request review queue
 
-The private inbox stays on the existing /owner page and appears before the aggregate metrics. All lists every loaded request. Gutters shows rows labeled Gutters or Gutter guards by the customer’s existing website form; it does not infer a category from arbitrary notes. Unlabeled or ambiguous older requests remain in All. The filter applies to loaded rows; use Load older requests to continue.
+The private inbox stays on the existing /owner page, below the aggregate metrics. All lists every loaded request. Gutters shows rows labeled Gutters or Gutter guards by the customer’s existing website form; it does not infer a category from arbitrary notes. Unlabeled or ambiguous older requests remain in All. The filter applies to loaded rows; use Load older requests to continue.
 
 Open a request to see its original address, stories, gutter length and optional notes, including any dimensions, turns, downspouts or option preference the customer entered. These do not overwrite John’s editable quote fields. Go to estimate moves focus to the existing estimate form. Private draft and preview remain required before explicit publication. No service, schema, pricing or notification changes.
 
